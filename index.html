@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escala de Louvor — Gestão de Ministério</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+    .header-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    h1 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .mode-view { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid var(--border); }
+    .mode-admin { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid var(--success); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover { background: var(--card); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .section { display: none; margin-top: 24px; }
+    .section.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 { font-size: 1.1rem; margin-bottom: 15px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .role-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .role-check input { width: auto; margin: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #000; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--card-hover); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      margin: 2px;
+    }
+    .badge-block { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    .member-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .member-item:last-child { border-bottom: none; }
+
+    .culto-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .culto-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .culto-title { font-size: 1.15rem; font-weight: 700; color: #60a5fa; }
+
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .slot-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .slot-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .slot-readonly-val { font-size: 0.98rem; font-weight: 600; color: #f8fafc; padding: 4px 0; }
+    .slot-readonly-empty { font-size: 0.9rem; color: var(--muted); font-style: italic; padding: 4px 0; }
+
+    .song-list { margin-top: 15px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .song-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
+    .song-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 2fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 700px) { .song-form { grid-template-columns: 1fr; } }
+
+    .alert-box {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--warning);
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 15px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+    .stat-lbl { font-size: 0.8rem; color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    .modal-box h3 { margin-bottom: 8px; font-size: 1.2rem; }
+    .modal-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #10b981;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      z-index: 2000;
+      display: none;
+    }
+
+    body:not(.admin-mode) .admin-only { display: none !important; }
+
+    @media print {
+      header, .tabs, .no-print, .admin-only { display: none !important; }
+      body { background: #fff; color: #000; }
+      .culto-card, .slot-box { background: #fff; border: 1px solid #ccc; color: #000; }
+      .culto-title { color: #000; }
+      select { border: none; background: transparent; color: #000; font-weight: bold; appearance: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-flex">
+      <div>
+        <h1>
+          🎵 Gestão de Escala — Ministério de Louvor
+          <span id="modeBadge" class="mode-pill mode-view">👁️ Modo Visualização</span>
+        </h1>
+        <div class="subtitle">Organização inteligente de músicos, vocais, bloqueios e repertório</div>
+      </div>
+
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btnOpenLogin" class="btn btn-primary btn-sm" onclick="appOpenLogin()">🔒 Entrar p/ Editar</button>
+        <button type="button" class="btn btn-success btn-sm admin-only" onclick="appDownloadUpdatedHTML()">⬇️ Baixar HTML Atualizado</button>
+        <button type="button" class="btn btn-outline btn-sm admin-only" onclick="appOpenChangePass()">🔑 Alterar Senha</button>
+        <button type="button" class="btn btn-outline btn-sm admin-only" onclick="appExportBackup()">💾 Backup JSON</button>
+        <label class="btn btn-outline btn-sm admin-only" style="margin:0; cursor:pointer;">
+          📂 Restaurar JSON
+          <input type="file" id="importFileInput" accept=".json" onchange="appImportBackup(event)" style="display:none;">
+        </label>
+        <button type="button" class="btn btn-warning btn-sm admin-only" onclick="appLogout()">🚪 Sair da Edição</button>
+      </div>
+    </div>
+
+    <div class="tabs no-print">
+      <button type="button" class="tab-btn active" id="tabBtn-escala" onclick="appSwitchTab('escala')">📅 1. Escala & Repertório</button>
+      <button type="button" class="tab-btn" id="tabBtn-equipe" onclick="appSwitchTab('equipe')">🎸 2. Músicos & Cantores</button>
+      <button type="button" class="tab-btn" id="tabBtn-bloqueios" onclick="appSwitchTab('bloqueios')">🚫 3. Indisponibilidades</button>
+      <button type="button" class="tab-btn" id="tabBtn-relatorio" onclick="appSwitchTab('relatorio')">📊 4. Frequência & Equilíbrio</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ABA 1: ESCALA E REPERTÓRIO -->
+  <div id="tab-escala" class="section active">
+    <div class="card no-print admin-only">
+      <h2>⚙️ Gerar Nova Escala ou Adicionar Culto</h2>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:end;">
+        <div>
+          <label>Mês / Ano para Geração Automática</label>
+          <input type="month" id="monthPicker">
+        </div>
+        <div>
+          <label>Dias de Culto Padrão</label>
+          <select id="defaultDays">
+            <option value="0,3">Domingos e Quartas</option>
+            <option value="0,4">Domingos e Quintas</option>
+            <option value="0,6">Domingos e Sábados</option>
+            <option value="0">Apenas Domingos</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" class="btn btn-primary" onclick="appAutoGenerateMonth()" style="width:100%;">✨ Gerar Escala do Mês</button>
+        </div>
+      </div>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;">
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; align-items:end;">
+        <div>
+          <label>Adicionar Culto/Evento Avulso (Data)</label>
+          <input type="date" id="customDate">
+        </div>
+        <div>
+          <label>Nome do Culto / Evento</label>
+          <input type="text" id="customTitle" placeholder="Ex: Culto de Ceia / Vigília">
+        </div>
+        <div>
+          <label>Horário do Ensaio (Opcional)</label>
+          <input type="text" id="customRehearsal" placeholder="Ex: Sábado às 18h">
+        </div>
+        <div>
+          <button type="button" class="btn btn-success" onclick="appAddSingleService()" style="width:100%;">➕ Adicionar Culto</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+      <h3>📋 Cultos Agendados (<span id="serviceCount">0</span>)</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" onclick="appCopyWhatsAppAll()">📲 Copiar Escala p/ WhatsApp</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        <button type="button" class="btn btn-danger btn-sm admin-only" onclick="appClearAllServices()">🗑️ Limpar Escala</button>
+      </div>
+    </div>
+
+    <div id="servicesContainer"></div>
+  </div>
+
+  <!-- ABA 2: EQUIPE -->
+  <div id="tab-equipe" class="section">
+    <div id="equipeLayout" class="grid-1">
+      <div class="card admin-only">
+        <h2>➕ Cadastrar Integrante</h2>
+        <label>Nome Completo ou Apelido</label>
+        <input type="text" id="memberName" placeholder="Ex: João Silva">
+
+        <label>WhatsApp (Opcional)</label>
+        <input type="text" id="memberPhone" placeholder="Ex: (18) 99999-9999">
+
+        <label>Funções que exerce na equipe:</label>
+        <div class="roles-grid" id="roleCheckboxes"></div>
+
+        <button type="button" class="btn btn-primary" onclick="appAddMember()" style="width:100%; margin-top:16px;">Salvar Integrante</button>
+      </div>
+
+      <div class="card">
+        <h2>👥 Equipe Cadastrada (<span id="memberCount">0</span>)</h2>
+        <div id="membersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 3: BLOQUEIOS -->
+  <div id="tab-bloqueios" class="section">
+    <div id="bloqueiosLayout" class="grid-1">
+      <div class="card admin-only">
+        <h2>🚫 Registrar Indisponibilidade</h2>
+        <p style="font-size:0.85rem; color:var(--muted);">Quando um integrante não puder servir em uma data (viagem, trabalho, etc.), cadastre aqui.</p>
+
+        <label>Integrante</label>
+        <select id="blockMemberSelect"></select>
+
+        <label>Data Indisponível</label>
+        <input type="date" id="blockDateInput">
+
+        <label>Motivo (Opcional)</label>
+        <input type="text" id="blockReasonInput" placeholder="Ex: Viagem em família">
+
+        <button type="button" class="btn btn-warning" onclick="appAddBlock()" style="width:100%; margin-top:16px;">Registrar Bloqueio</button>
+      </div>
+
+      <div class="card">
+        <h2>📅 Bloqueios Ativos</h2>
+        <div id="blocksList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 4: RELATÓRIO -->
+  <div id="tab-relatorio" class="section">
+    <div class="stats-row" id="statsSummary"></div>
+    <div class="card">
+      <h2>📊 Distribuição de Escalas por Integrante (Equilíbrio do Rodízio)</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:15px;">Ajuda o líder a visualizar se alguém está sobrecarregado ou ficando muito tempo sem tocar/cantar.</p>
+      <div id="workloadTable"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL DE LOGIN -->
+<div id="loginModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>🔒 Acesso de Edição (Líder)</h3>
+    <p>Digite a senha do ministério para desbloquear a edição da escala, equipe e repertório.<br><small>(Senha padrão inicial: <strong>louvor123</strong>)</small></p>
+    <label>Senha de Acesso</label>
+    <input type="password" id="loginPasswordInput" placeholder="Digite a senha..." onkeyup="if(event.key==='Enter') appSubmitLogin()">
+    <div id="loginErrorMsg" style="color:#fca5a5; font-size:0.85rem; margin-top:8px; display:none;">Senha incorreta!</div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="appCloseModal('loginModal')">Cancelar</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="appSubmitLogin()">Desbloquear</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE ALTERAR SENHA -->
+<div id="changePassModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>🔑 Alterar Senha de Edição</h3>
+    <p>Defina uma nova senha para proteger as alterações da escala.</p>
+    <label>Nova Senha</label>
+    <input type="password" id="newPassInput" placeholder="Mínimo 4 caracteres">
+    <label>Confirmar Nova Senha</label>
+    <input type="password" id="confirmPassInput" placeholder="Repita a nova senha" onkeyup="if(event.key==='Enter') appSubmitChangePassword()">
+    <div id="passErrorMsg" style="color:#fca5a5; font-size:0.85rem; margin-top:8px; display:none;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="appCloseModal('changePassModal')">Cancelar</button>
+      <button type="button" class="btn btn-success btn-sm" onclick="appSubmitChangePassword()">Salvar Nova Senha</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CONFIRMAÇÃO -->
+<div id="confirmModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>⚠️ Confirmação</h3>
+    <p id="confirmModalText">Deseja realmente executar esta ação?</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="appCancelConfirm()">Cancelar</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="appAcceptConfirm()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CÓPIA WHATSAPP -->
+<div id="copyModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width: 520px;">
+    <h3>📲 Escala Pronta para WhatsApp</h3>
+    <p>Se não foi copiada automaticamente, selecione o texto abaixo e copie:</p>
+    <textarea id="copyModalTextarea" rows="10" readonly></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary btn-sm" onclick="appSelectCopyText()">Selecionar Tudo</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="appCloseModal('copyModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastBar" class="toast-bar"></div>
+
+<!-- DADOS EMBUTIDOS PARA PUBLICAÇÃO NO GITHUB/VERCEL -->
+<script id="embedded-data" type="application/json">
+{
+  "adminPassword": "louvor123",
+  "members": [
+    { "id": 1, "name": "Mateus", "phone": "", "roles": ["Ministro(a)", "Violão"] },
+    { "id": 2, "name": "Rebeca", "phone": "", "roles": ["Ministro(a)", "Back Vocal 1", "Back Vocal 2"] },
+    { "id": 3, "name": "Camila", "phone": "", "roles": ["Back Vocal 1", "Back Vocal 2", "Teclado"] },
+    { "id": 4, "name": "Débora", "phone": "", "roles": ["Back Vocal 1", "Back Vocal 2"] },
+    { "id": 5, "name": "Rafael", "phone": "", "roles": ["Guitarra", "Violão"] },
+    { "id": 6, "name": "Gabriel", "phone": "", "roles": ["Teclado"] },
+    { "id": 7, "name": "Tiago", "phone": "", "roles": ["Contrabaixo"] },
+    { "id": 8, "name": "Daniel", "phone": "", "roles": ["Bateria"] },
+    { "id": 9, "name": "André", "phone": "", "roles": ["Sonoplastia"] },
+    { "id": 10, "name": "Larissa", "phone": "", "roles": ["Projeção / Letras", "Back Vocal 2"] }
+  ],
+  "blocks": [],
+  "services": []
+}
+</script>
+
+<script>
+  var ROLES = [
+    "Ministro(a)",
+    "Back Vocal 1",
+    "Back Vocal 2",
+    "Violão",
+    "Guitarra",
+    "Teclado",
+    "Contrabaixo",
+    "Bateria",
+    "Sonoplastia",
+    "Projeção / Letras"
+  ];
+
+  function getEmbeddedData() {
+    var el = document.getElementById("embedded-data");
+    if (el) {
+      try {
+        return JSON.parse(el.textContent);
+      } catch (e) {}
+    }
+    return { adminPassword: "louvor123", members: [], blocks: [], services: [] };
+  }
+
+  var memoryStore = {};
+  function storageGet(k) {
+    try { return window.localStorage.getItem(k); } catch (e) { return memoryStore[k] || null; }
+  }
+  function storageSet(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { memoryStore[k] = v; }
+  }
+
+  var appData;
+  try {
+    var saved = storageGet("louvor_escala_v4");
+    appData = saved ? JSON.parse(saved) : getEmbeddedData();
+  } catch (e) {
+    appData = getEmbeddedData();
+  }
+  if (!appData.adminPassword) appData.adminPassword = "louvor123";
+
+  var isAdmin = false;
+  try {
+    isAdmin = window.sessionStorage.getItem("louvor_admin_unlocked") === "true";
+  } catch (e) {}
+
+  var pendingConfirmCallback = null;
+
+  function showToast(msg, isError) {
+    var toast = document.getElementById("toastBar");
+    toast.textContent = msg;
+    toast.style.background = isError ? "#ef4444" : "#10b981";
+    toast.style.display = "block";
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function() {
+      toast.style.display = "none";
+    }, 3200);
+  }
+
+  function askConfirm(message, onConfirm) {
+    pendingConfirmCallback = onConfirm;
+    document.getElementById("confirmModalText").textContent = message;
+    document.getElementById("confirmModal").classList.add("open");
+  }
+
+  function appCancelConfirm() {
+    pendingConfirmCallback = null;
+    appCloseModal("confirmModal");
+  }
+
+  function appAcceptConfirm() {
+    appCloseModal("confirmModal");
+    if (typeof pendingConfirmCallback === "function") {
+      var fn = pendingConfirmCallback;
+      pendingConfirmCallback = null;
+      fn();
+    }
+  }
+
+  function saveData() {
+    storageSet("louvor_escala_v4", JSON.stringify(appData));
+    renderAll();
+  }
+
+  function applyAuthUI() {
+    var badge = document.getElementById("modeBadge");
+    var btnLogin = document.getElementById("btnOpenLogin");
+    var equipeLayout = document.getElementById("equipeLayout");
+    var bloqueiosLayout = document.getElementById("bloqueiosLayout");
+
+    if (isAdmin) {
+      document.body.classList.add("admin-mode");
+      badge.className = "mode-pill mode-admin";
+      badge.textContent = "🔓 Modo Edição (Líder)";
+      btnLogin.style.display = "none";
+      equipeLayout.className = "grid-2";
+      bloqueiosLayout.className = "grid-2";
+    } else {
+      document.body.classList.remove("admin-mode");
+      badge.className = "mode-pill mode-view";
+      badge.textContent = "👁️ Modo Visualização";
+      btnLogin.style.display = "inline-flex";
+      equipeLayout.className = "grid-1";
+      bloqueiosLayout.className = "grid-1";
+    }
+  }
+
+  function appOpenLogin() {
+    document.getElementById("loginPasswordInput").value = "";
+    document.getElementById("loginErrorMsg").style.display = "none";
+    document.getElementById("loginModal").classList.add("open");
+    setTimeout(function() { document.getElementById("loginPasswordInput").focus(); }, 50);
+  }
+
+  function appOpenChangePass() {
+    document.getElementById("newPassInput").value = "";
+    document.getElementById("confirmPassInput").value = "";
+    document.getElementById("passErrorMsg").style.display = "none";
+    document.getElementById("changePassModal").classList.add("open");
+  }
+
+  function appCloseModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function appSubmitLogin() {
+    var typed = document.getElementById("loginPasswordInput").value;
+    var errEl = document.getElementById("loginErrorMsg");
+    if (typed === appData.adminPassword) {
+      isAdmin = true;
+      try { window.sessionStorage.setItem("louvor_admin_unlocked", "true"); } catch (e) {}
+      errEl.style.display = "none";
+      appCloseModal("loginModal");
+      applyAuthUI();
+      renderAll();
+      showToast("Modo de edição desbloqueado!");
+    } else {
+      errEl.style.display = "block";
+    }
+  }
+
+  function appLogout() {
+    isAdmin = false;
+    try { window.sessionStorage.removeItem("louvor_admin_unlocked"); } catch (e) {}
+    applyAuthUI();
+    renderAll();
+    showToast("Você saiu do modo de edição.");
+  }
+
+  function appSubmitChangePassword() {
+    var p1 = document.getElementById("newPassInput").value.trim();
+    var p2 = document.getElementById("confirmPassInput").value.trim();
+    var errEl = document.getElementById("passErrorMsg");
+    if (p1.length < 4) {
+      errEl.textContent = "A senha deve ter pelo menos 4 caracteres.";
+      errEl.style.display = "block";
+      return;
+    }
+    if (p1 !== p2) {
+      errEl.textContent = "As senhas não coincidem.";
+      errEl.style.display = "block";
+      return;
+    }
+    errEl.style.display = "none";
+    appData.adminPassword = p1;
+    saveData();
+    appCloseModal("changePassModal");
+    showToast("Senha alterada com sucesso!");
+  }
+
+  function requireAdmin() {
+    if (!isAdmin) {
+      showToast("Entre com a senha para editar.", true);
+      return false;
+    }
+    return true;
+  }
+
+  function appSwitchTab(tabName) {
+    var sections = document.querySelectorAll(".section");
+    for (var i = 0; i < sections.length; i++) {
+      sections[i].classList.remove("active");
+    }
+    var btns = document.querySelectorAll(".tab-btn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.remove("active");
+    }
+    document.getElementById("tab-" + tabName).classList.add("active");
+    var activeBtn = document.getElementById("tabBtn-" + tabName);
+    if (activeBtn) activeBtn.classList.add("active");
+    if (tabName === "relatorio") renderReport();
+  }
+
+  // --- EQUIPE ---
+  function appAddMember() {
+    if (!requireAdmin()) return;
+    var name = document.getElementById("memberName").value.trim();
+    var phone = document.getElementById("memberPhone").value.trim();
+    var cbs = document.querySelectorAll(".role-cb:checked");
+    var selectedRoles = [];
+    for (var i = 0; i < cbs.length; i++) {
+      selectedRoles.push(cbs[i].value);
+    }
+
+    if (!name) return showToast("Digite o nome do integrante.", true);
+    if (selectedRoles.length === 0) return showToast("Selecione pelo menos uma função.", true);
+
+    appData.members.push({
+      id: Date.now(),
+      name: name,
+      phone: phone,
+      roles: selectedRoles
+    });
+
+    document.getElementById("memberName").value = "";
+    document.getElementById("memberPhone").value = "";
+    var allCbs = document.querySelectorAll(".role-cb");
+    for (var j = 0; j < allCbs.length; j++) {
+      allCbs[j].checked = false;
+    }
+    saveData();
+    showToast("Integrante cadastrado!");
+  }
+
+  function appRemoveMember(id) {
+    if (!requireAdmin()) return;
+    askConfirm("Remover este integrante da equipe?", function() {
+      appData.members = appData.members.filter(function(m) { return m.id !== id; });
+      appData.blocks = appData.blocks.filter(function(b) { return b.memberId !== id; });
+      saveData();
+      showToast("Integrante removido.");
+    });
+  }
+
+  function renderMembers() {
+    document.getElementById("memberCount").textContent = appData.members.length;
+    var list = document.getElementById("membersList");
+    if (appData.members.length === 0) {
+      list.innerHTML = "<p style='color:var(--muted)'>Nenhum integrante cadastrado.</p>";
+      return;
+    }
+
+    list.innerHTML = appData.members.map(function(m) {
+      return '<div class="member-item">' +
+        '<div>' +
+          '<strong>' + escapeHTML(m.name) + '</strong> ' +
+          (m.phone ? '<span style="color:var(--muted); font-size:0.85rem;">(' + escapeHTML(m.phone) + ')</span>' : '') +
+          '<div style="margin-top:4px;">' +
+            m.roles.map(function(r) { return '<span class="badge">' + escapeHTML(r) + '</span>'; }).join('') +
+          '</div>' +
+        '</div>' +
+        (isAdmin ? '<button type="button" class="btn btn-danger btn-sm" onclick="appRemoveMember(' + m.id + ')">Excluir</button>' : '') +
+      '</div>';
+    }).join("");
+
+    var sel = document.getElementById("blockMemberSelect");
+    sel.innerHTML = appData.members.map(function(m) {
+      return '<option value="' + m.id + '">' + escapeHTML(m.name) + '</option>';
+    }).join("");
+  }
+
+  // --- BLOQUEIOS ---
+  function appAddBlock() {
+    if (!requireAdmin()) return;
+    var memberId = Number(document.getElementById("blockMemberSelect").value);
+    var date = document.getElementById("blockDateInput").value;
+    var reason = document.getElementById("blockReasonInput").value.trim();
+
+    if (!memberId || !date) return showToast("Selecione o integrante e a data.", true);
+
+    appData.blocks.push({ id: Date.now(), memberId: memberId, date: date, reason: reason });
+    document.getElementById("blockDateInput").value = "";
+    document.getElementById("blockReasonInput").value = "";
+    saveData();
+    showToast("Indisponibilidade registrada!");
+  }
+
+  function appRemoveBlock(id) {
+    if (!requireAdmin()) return;
+    appData.blocks = appData.blocks.filter(function(b) { return b.id !== id; });
+    saveData();
+    showToast("Bloqueio removido.");
+  }
+
+  function renderBlocks() {
+    var list = document.getElementById("blocksList");
+    if (appData.blocks.length === 0) {
+      list.innerHTML = "<p style='color:var(--muted)'>Nenhuma indisponibilidade registrada.</p>";
+      return;
+    }
+
+    var sorted = appData.blocks.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+    list.innerHTML = sorted.map(function(b) {
+      var member = appData.members.find(function(m) { return m.id === b.memberId; });
+      return '<div class="member-item">' +
+        '<div>' +
+          '<strong>' + (member ? escapeHTML(member.name) : 'Desconhecido') + '</strong> — ' +
+          '<span class="badge badge-block">' + formatDateBR(b.date) + '</span>' +
+          (b.reason ? '<div style="font-size:0.85rem; color:var(--muted); margin-top:2px;">Motivo: ' + escapeHTML(b.reason) + '</div>' : '') +
+        '</div>' +
+        (isAdmin ? '<button type="button" class="btn btn-outline btn-sm" onclick="appRemoveBlock(' + b.id + ')">Remover</button>' : '') +
+      '</div>';
+    }).join("");
+  }
+
+  // --- GERAÇÃO AUTOMÁTICA ---
+  function appAutoGenerateMonth() {
+    if (!requireAdmin()) return;
+    var monthVal = document.getElementById("monthPicker").value;
+    if (!monthVal) return showToast("Escolha o mês e o ano.", true);
+
+    var daysAllowed = document.getElementById("defaultDays").value.split(",").map(Number);
+    var parts = monthVal.split("-").map(Number);
+    var year = parts[0];
+    var month = parts[1];
+
+    var dates = [];
+    var d = new Date(year, month - 1, 1);
+    while (d.getMonth() === month - 1) {
+      if (daysAllowed.indexOf(d.getDay()) !== -1) {
+        var yStr = d.getFullYear();
+        var mStr = String(d.getMonth() + 1).padStart(2, "0");
+        var dStr = String(d.getDate()).padStart(2, "0");
+        var iso = yStr + "-" + mStr + "-" + dStr;
+        var dayName = d.getDay() === 0 ? "Culto de Domingo" : (d.getDay() === 3 ? "Culto de Quarta" : (d.getDay() === 4 ? "Culto de Quinta" : "Culto de Sábado"));
+        dates.push({ date: iso, title: dayName, rehearsal: d.getDay() === 0 ? "Sábado 18h / Dom 17h30" : "1h antes do culto" });
+      }
+      d.setDate(d.getDate() + 1);
+    }
+
+    var usageCount = {};
+    appData.members.forEach(function(m) { usageCount[m.id] = 0; });
+    var lastServiceMembers = [];
+    var addedCount = 0;
+
+    dates.forEach(function(item) {
+      if (appData.services.some(function(s) { return s.date === item.date; })) return;
+
+      var lineup = {};
+      var assignedToday = [];
+
+      ROLES.forEach(function(role) {
+        var candidates = appData.members.filter(function(m) {
+          var hasRole = m.roles.indexOf(role) !== -1;
+          var isBlocked = appData.blocks.some(function(b) { return b.memberId === m.id && b.date === item.date; });
+          var alreadyToday = assignedToday.indexOf(m.id) !== -1;
+          return hasRole && !isBlocked && !alreadyToday;
+        });
+
+        candidates.sort(function(a, b) {
+          var aPlayedLast = lastServiceMembers.indexOf(a.id) !== -1 ? 1 : 0;
+          var bPlayedLast = lastServiceMembers.indexOf(b.id) !== -1 ? 1 : 0;
+          if (aPlayedLast !== bPlayedLast) return aPlayedLast - bPlayedLast;
+          return usageCount[a.id] - usageCount[b.id];
+        });
+
+        if (candidates.length > 0) {
+          var chosen = candidates[0];
+          lineup[role] = chosen.id;
+          assignedToday.push(chosen.id);
+          usageCount[chosen.id]++;
+        } else {
+          lineup[role] = "";
+        }
+      });
+
+      lastServiceMembers = assignedToday.slice();
+
+      appData.services.push({
+        id: Date.now() + Math.floor(Math.random() * 1000000),
+        date: item.date,
+        title: item.title,
+        rehearsal: item.rehearsal,
+        lineup: lineup,
+        songs: []
+      });
+      addedCount++;
+    });
+
+    appData.services.sort(function(a, b) { return a.date.localeCompare(b.date); });
+    saveData();
+    showToast(addedCount > 0 ? addedCount + " culto(s) gerado(s) com sucesso!" : "Os cultos deste mês já existem na escala.");
+  }
+
+  function appAddSingleService() {
+    if (!requireAdmin()) return;
+    var date = document.getElementById("customDate").value;
+    var title = document.getElementById("customTitle").value.trim() || "Culto Especial";
+    var rehearsal = document.getElementById("customRehearsal").value.trim();
+
+    if (!date) return showToast("Escolha a data do culto.", true);
+
+    var lineup = {};
+    ROLES.forEach(function(r) { lineup[r] = ""; });
+
+    appData.services.push({
+      id: Date.now(),
+      date: date,
+      title: title,
+      rehearsal: rehearsal,
+      lineup: lineup,
+      songs: []
+    });
+
+    appData.services.sort(function(a, b) { return a.date.localeCompare(b.date); });
+    document.getElementById("customDate").value = "";
+    document.getElementById("customTitle").value = "";
+    document.getElementById("customRehearsal").value = "";
+    saveData();
+    showToast("Culto adicionado!");
+  }
+
+  function appUpdateSlot(serviceId, role, memberId) {
+    if (!requireAdmin()) return;
+    var srv = appData.services.find(function(s) { return s.id === serviceId; });
+    if (!srv) return;
+    srv.lineup[role] = memberId ? Number(memberId) : "";
+    saveData();
+  }
+
+  function appDeleteService(serviceId) {
+    if (!requireAdmin()) return;
+    askConfirm("Excluir este culto da escala?", function() {
+      appData.services = appData.services.filter(function(s) { return s.id !== serviceId; });
+      saveData();
+      showToast("Culto excluído.");
+    });
+  }
+
+  function appClearAllServices() {
+    if (!requireAdmin()) return;
+    askConfirm("Apagar TODOS os cultos da escala atual?", function() {
+      appData.services = [];
+      saveData();
+      showToast("Escala limpa.");
+    });
+  }
+
+  // --- REPERTÓRIO ---
+  function appAddSong(serviceId) {
+    if (!requireAdmin()) return;
+    var titleEl = document.getElementById("song-title-" + serviceId);
+    var keyEl = document.getElementById("song-key-" + serviceId);
+    var linkEl = document.getElementById("song-link-" + serviceId);
+
+    var title = titleEl.value.trim();
+    var key = keyEl.value.trim();
+    var link = linkEl.value.trim();
+
+    if (!title) return showToast("Digite o nome da música.", true);
+
+    var srv = appData.services.find(function(s) { return s.id === serviceId; });
+    srv.songs.push({ id: Date.now(), title: title, key: key, link: link });
+    saveData();
+    showToast("Música adicionada!");
+  }
+
+  function appRemoveSong(serviceId, songId) {
+    if (!requireAdmin()) return;
+    var srv = appData.services.find(function(s) { return s.id === serviceId; });
+    srv.songs = srv.songs.filter(function(sg) { return sg.id !== songId; });
+    saveData();
+    showToast("Música removida.");
+  }
+
+  // --- RENDERIZAÇÃO DA ESCALA ---
+  function renderServices() {
+    document.getElementById("serviceCount").textContent = appData.services.length;
+    var container = document.getElementById("servicesContainer");
+
+    if (appData.services.length === 0) {
+      container.innerHTML = '<div class="card" style="text-align:center; color:var(--muted); padding:40px;">' +
+        '<p style="font-size:1.1rem; margin-bottom:8px;">Nenhuma escala publicada no momento.</p>' +
+        '<p style="font-size:0.9rem;">' + (isAdmin ? 'Escolha o mês acima e clique em <strong>✨ Gerar Escala do Mês</strong>.' : 'Aguarde o líder de louvor publicar a escala ou clique em <strong>🔒 Entrar p/ Editar</strong>.') + '</p>' +
+      '</div>';
+      return;
+    }
+
+    container.innerHTML = appData.services.map(function(srv) {
+      var assignedIds = Object.keys(srv.lineup).map(function(k) { return srv.lineup[k]; }).filter(Boolean);
+      var duplicates = assignedIds.filter(function(id, idx) { return assignedIds.indexOf(id) !== idx; });
+      var blockedOnDate = assignedIds.filter(function(id) {
+        return appData.blocks.some(function(b) { return b.memberId === id && b.date === srv.date; });
+      });
+
+      var warningHTML = "";
+      if (isAdmin && (duplicates.length > 0 || blockedOnDate.length > 0)) {
+        var msgs = [];
+        if (duplicates.length > 0) msgs.push("Há integrante escalado em mais de uma função neste culto.");
+        if (blockedOnDate.length > 0) msgs.push("Atenção: há integrante escalado com bloqueio de data registrado.");
+        warningHTML = '<div class="alert-box">⚠️ ' + msgs.join(" ") + '</div>';
+      }
+
+      var slotsHTML = ROLES.map(function(role) {
+        var currentVal = srv.lineup[role] || "";
+        var assignedMember = appData.members.find(function(m) { return m.id === currentVal; });
+
+        if (!isAdmin) {
+          return '<div class="slot-box">' +
+            '<div class="slot-label">' + escapeHTML(role) + '</div>' +
+            (assignedMember
+              ? '<div class="slot-readonly-val">' + escapeHTML(assignedMember.name) + '</div>'
+              : '<div class="slot-readonly-empty">A definir</div>') +
+          '</div>';
+        }
+
+        var qualified = appData.members.filter(function(m) { return m.roles.indexOf(role) !== -1; });
+        var others = appData.members.filter(function(m) { return m.roles.indexOf(role) === -1; });
+
+        var buildOption = function(m) {
+          var isBlocked = appData.blocks.some(function(b) { return b.memberId === m.id && b.date === srv.date; });
+          return '<option value="' + m.id + '"' + (currentVal === m.id ? ' selected' : '') + '>' +
+            escapeHTML(m.name) + (isBlocked ? ' (🚫 Indisponível)' : '') +
+          '</option>';
+        };
+
+        return '<div class="slot-box">' +
+          '<div class="slot-label">' + escapeHTML(role) + '</div>' +
+          '<select onchange="appUpdateSlot(' + srv.id + ', '' + role.replace(/'/g, "\'") + '', this.value)">' +
+            '<option value="">-- Vago --</option>' +
+            '<optgroup label="Titulares da Função">' + qualified.map(buildOption).join('') + '</optgroup>' +
+            (others.length ? '<optgroup label="Outros Integrantes">' + others.map(buildOption).join('') + '</optgroup>' : '') +
+          '</select>' +
+        '</div>';
+      }).join("");
+
+      var songsHTML = srv.songs.length > 0
+        ? srv.songs.map(function(sg, idx) {
+          return '<div class="song-item">' +
+            '<div>' +
+              '<strong>' + (idx + 1) + '. ' + escapeHTML(sg.title) + '</strong>' +
+              (sg.key ? '<span class="badge" style="margin-left:6px;">Tom: ' + escapeHTML(sg.key) + '</span>' : '') +
+              (sg.link ? '<a href="' + escapeHTML(sg.link) + '" target="_blank" style="color:#60a5fa; font-size:0.85rem; margin-left:8px;">🔗 Ouvir / Cifra</a>' : '') +
+            '</div>' +
+            (isAdmin ? '<button type="button" class="btn btn-danger btn-sm no-print" onclick="appRemoveSong(' + srv.id + ', ' + sg.id + ')">✕</button>' : '') +
+          '</div>';
+        }).join("")
+        : '<div style="font-size:0.85rem; color:var(--muted); margin-top:6px;">Nenhuma música adicionada ainda.</div>';
+
+      return '<div class="culto-card">' +
+        '<div class="culto-header">' +
+          '<div>' +
+            '<div class="culto-title">📅 ' + formatDateBR(srv.date) + ' (' + getWeekdayName(srv.date) + ') — ' + escapeHTML(srv.title) + '</div>' +
+            (srv.rehearsal ? '<div style="font-size:0.85rem; color:var(--muted);">⏰ Ensaio: ' + escapeHTML(srv.rehearsal) + '</div>' : '') +
+          '</div>' +
+          '<div class="no-print" style="display:flex; gap:6px;">' +
+            '<button type="button" class="btn btn-success btn-sm" onclick="appCopyWhatsAppSingle(' + srv.id + ')">📲 WhatsApp</button>' +
+            (isAdmin ? '<button type="button" class="btn btn-danger btn-sm" onclick="appDeleteService(' + srv.id + ')">Excluir</button>' : '') +
+          '</div>' +
+        '</div>' +
+        warningHTML +
+        '<div class="lineup-grid">' + slotsHTML + '</div>' +
+        '<div class="song-list">' +
+          '<strong style="font-size:0.9rem; color:var(--muted);">🎶 Repertório / Setlist (' + srv.songs.length + ')</strong>' +
+          songsHTML +
+          (isAdmin ? '<div class="song-form no-print">' +
+            '<input type="text" id="song-title-' + srv.id + '" placeholder="Nome da música">' +
+            '<input type="text" id="song-key-' + srv.id + '" placeholder="Tom (Ex: G, Am)">' +
+            '<input type="text" id="song-link-' + srv.id + '" placeholder="Link YouTube/Cifra (Opcional)">' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="appAddSong(' + srv.id + ')">➕ Música</button>' +
+          '</div>' : '') +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  // --- WHATSAPP ---
+  function formatServiceText(srv) {
+    var txt = "*🎵 ESCALA DE LOUVOR*
+";
+    txt += "📅 *" + formatDateBR(srv.date) + " (" + getWeekdayName(srv.date) + ") — " + srv.title + "*
+";
+    if (srv.rehearsal) txt += "⏰ Ensaio: " + srv.rehearsal + "
+";
+    txt += "
+*👥 EQUIPE ESCALADA:*
+";
+
+    ROLES.forEach(function(role) {
+      var mId = srv.lineup[role];
+      var member = appData.members.find(function(m) { return m.id === mId; });
+      txt += "• *" + role + ":* " + (member ? member.name : "_A definir_") + "
+";
+    });
+
+    if (srv.songs.length > 0) {
+      txt += "
+*🎶 REPERTÓRIO:*
+";
+      srv.songs.forEach(function(sg, i) {
+        txt += (i + 1) + ". " + sg.title + (sg.key ? " (Tom: *" + sg.key + "*)" : "") + (sg.link ? " - " + sg.link : "") + "
+";
+      });
+    }
+    return txt;
+  }
+
+  function copyTextSafely(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        showToast("Escala copiada para o WhatsApp!");
+      }).catch(function() {
+        openCopyFallbackModal(text);
+      });
+    } else {
+      openCopyFallbackModal(text);
+    }
+  }
+
+  function openCopyFallbackModal(text) {
+    var ta = document.getElementById("copyModalTextarea");
+    ta.value = text;
+    document.getElementById("copyModal").classList.add("open");
+    ta.focus();
+    ta.select();
+  }
+
+  function appSelectCopyText() {
+    var ta = document.getElementById("copyModalTextarea");
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("Texto copiado!");
+    } catch (e) {}
+  }
+
+  function appCopyWhatsAppSingle(serviceId) {
+    var srv = appData.services.find(function(s) { return s.id === serviceId; });
+    if (!srv) return;
+    copyTextSafely(formatServiceText(srv));
+  }
+
+  function appCopyWhatsAppAll() {
+    if (appData.services.length === 0) return showToast("Não há cultos na escala.", true);
+    var fullText = appData.services.map(formatServiceText).join("
+────────────────────
+
+");
+    copyTextSafely(fullText);
+  }
+
+  // --- RELATÓRIO ---
+  function renderReport() {
+    document.getElementById("statsSummary").innerHTML =
+      '<div class="stat-card"><div class="stat-num">' + appData.members.length + '</div><div class="stat-lbl">Integrantes Ativos</div></div>' +
+      '<div class="stat-card"><div class="stat-num">' + appData.services.length + '</div><div class="stat-lbl">Cultos Escalados</div></div>' +
+      '<div class="stat-card"><div class="stat-num">' + appData.blocks.length + '</div><div class="stat-lbl">Bloqueios Registrados</div></div>';
+
+    var counts = appData.members.map(function(m) {
+      var total = 0;
+      var roleBreakdown = {};
+      appData.services.forEach(function(srv) {
+        Object.keys(srv.lineup).forEach(function(role) {
+          if (srv.lineup[role] === m.id) {
+            total++;
+            roleBreakdown[role] = (roleBreakdown[role] || 0) + 1;
+          }
+        });
+      });
+      return { member: m, total: total, roleBreakdown: roleBreakdown };
+    }).sort(function(a, b) { return b.total - a.total; });
+
+    document.getElementById("workloadTable").innerHTML = counts.map(function(item) {
+      var keys = Object.keys(item.roleBreakdown);
+      var details = keys.length > 0
+        ? keys.map(function(r) { return r + " (" + item.roleBreakdown[r] + "x)"; }).join(", ")
+        : "Nenhuma escala ainda";
+      return '<div class="member-item">' +
+        '<div>' +
+          '<strong>' + escapeHTML(item.member.name) + '</strong>' +
+          '<div style="font-size:0.85rem; color:var(--muted);">' + escapeHTML(details) + '</div>' +
+        '</div>' +
+        '<span class="badge" style="font-size:0.9rem;">' + item.total + ' culto(s)</span>' +
+      '</div>';
+    }).join("");
+  }
+
+  // --- BACKUP E EXPORTAÇÃO HTML PARA GITHUB ---
+  function appExportBackup() {
+    if (!requireAdmin()) return;
+    var blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "backup-escala-louvor-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("Backup JSON baixado!");
+  }
+
+  function appImportBackup(event) {
+    if (!requireAdmin()) return;
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var parsed = JSON.parse(e.target.result);
+        if (parsed.members && parsed.services) {
+          if (!parsed.adminPassword) parsed.adminPassword = appData.adminPassword;
+          appData = parsed;
+          saveData();
+          showToast("Backup restaurado com sucesso!");
+        }
+      } catch (err) {
+        showToast("Arquivo de backup inválido.", true);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function appDownloadUpdatedHTML() {
+    if (!requireAdmin()) return;
+    var cloneDoc = document.documentElement.cloneNode(true);
+    cloneDoc.body.classList.remove("admin-mode");
+    var badge = cloneDoc.getElementById("modeBadge");
+    if (badge) {
+      badge.className = "mode-pill mode-view";
+      badge.textContent = "👁️ Modo Visualização";
+    }
+    var btnLogin = cloneDoc.getElementById("btnOpenLogin");
+    if (btnLogin) btnLogin.style.display = "inline-flex";
+
+    var modals = cloneDoc.querySelectorAll(".modal-backdrop");
+    for (var i = 0; i < modals.length; i++) {
+      modals[i].classList.remove("open");
+    }
+
+    var embeddedEl = cloneDoc.getElementById("embedded-data");
+    if (embeddedEl) {
+      embeddedEl.textContent = "
+" + JSON.stringify(appData, null, 2) + "
+";
+    }
+
+    var finalHTML = "<!DOCTYPE html>
+" + cloneDoc.outerHTML;
+    var blob = new Blob([finalHTML], { type: "text/html;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "index.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("index.html atualizado baixado! Envie para o GitHub.");
+  }
+
+  function formatDateBR(iso) {
+    if (!iso) return "";
+    var p = iso.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+
+  function getWeekdayName(iso) {
+    var days = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+    var p = iso.split("-").map(Number);
+    return days[new Date(p[0], p[1] - 1, p[2]).getDay()];
+  }
+
+  function escapeHTML(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAll() {
+    renderMembers();
+    renderBlocks();
+    renderServices();
+  }
+
+  // Inicialização imediata
+  var today = new Date();
+  var nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  var yInit = nextMonth.getFullYear();
+  var mInit = String(nextMonth.getMonth() + 1).padStart(2, "0");
+  document.getElementById("monthPicker").value = yInit + "-" + mInit;
+
+  var roleContainer = document.getElementById("roleCheckboxes");
+  roleContainer.innerHTML = ROLES.map(function(r) {
+    return '<label class="role-check">' +
+      '<input type="checkbox" value="' + escapeHTML(r) + '" class="role-cb"> ' + escapeHTML(r) +
+    '</label>';
+  }).join("");
+
+  applyAuthUI();
+  renderAll();
+</script>
+</body>
+</html>
